@@ -1,0 +1,27 @@
+name: Typed TV catalog QA (isolated)
+on:
+  push:
+    branches:
+      - feat/typed-tmdb-tv-catalog
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/feat/typed-tmdb-tv-catalog'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DATABASE_URL: postgresql://synthetic:synthetic@127.0.0.1:1/kit_fixture
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm prisma generate
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
